@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172b45">
+<title>العب واكسب</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f2f5fa;color:#172b45}
+header{background:linear-gradient(135deg,#172b45,#24547b);color:white;padding:25px 18px 30px;border-radius:0 0 28px 28px}
+.top{display:flex;justify-content:space-between;align-items:center}.logo{font-size:25px;font-weight:800}.points{background:#ffffff20;border:1px solid #ffffff40;padding:9px 13px;border-radius:20px}
+h1{font-size:24px;margin:25px 0 5px}header p{margin:0;color:#d8e7f5}
+main{max-width:720px;margin:auto;padding:18px}.section-title{font-size:18px;font-weight:800;margin:15px 0}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.card{background:white;border-radius:18px;padding:16px;box-shadow:0 5px 18px #152b4510;border:1px solid #e7edf5}
+.emoji{font-size:32px}.card h3{margin:9px 0 5px}.card p{margin:0;color:#65758a;font-size:13px;line-height:1.6}
+button{border:0;border-radius:12px;background:#176b54;color:white;padding:12px 16px;font-size:15px;font-weight:bold;cursor:pointer;margin-top:12px;width:100%}
+.secondary{background:#e9f2ef;color:#176b54}.panel{background:white;border-radius:18px;padding:18px;margin-top:16px;box-shadow:0 5px 18px #152b4510}
+.hidden{display:none}.answers{display:grid;grid-template-columns:1fr 1fr;gap:9px}.answers button{margin:0;background:#edf2f8;color:#172b45}.answers button:active{transform:scale(.98)}
+.status{font-weight:bold;margin-top:12px;min-height:24px}.progress{height:9px;background:#e7edf5;border-radius:10px;overflow:hidden;margin:12px 0}.bar{height:100%;background:#18a477;width:0%}
+footer{text-align:center;color:#8390a0;font-size:12px;padding:25px}
+@media(max-width:420px){.cards{grid-template-columns:1fr 1fr}.card{padding:13px}}
+</style></head>
+<body>
+<header><div class="top"><div class="logo">🎮 العب واكسب</div><div class="points">⭐ <span id="points">0</span> نقطة</div></div>
+<h1>جاهز للتحدي؟</h1><p>العب، طوّر مهاراتك، واجمع النقاط!</p></header>
+<main>
+<div class="section-title">اختار لعبتك</div>
+<div class="cards">
+<div class="card"><div class="emoji">🧠</div><h3>تحدي المعلومات</h3><p>اختبر معلوماتك في أسئلة متنوعة.</p><button onclick="startQuiz()">ابدأ اللعب</button></div>
+<div class="card"><div class="emoji">🧮</div><h3>تحدي الحساب</h3><p>حل أكبر عدد من المسائل بسرعة.</p><button onclick="startMath()">ابدأ اللعب</button></div>
+<div class="card"><div class="emoji">🃏</div><h3>لعبة الذاكرة</h3><p>اكشف البطاقات واعثر على الأزواج.</p><button onclick="startMemory()">ابدأ اللعب</button></div>
+<div class="card"><div class="emoji">🎁</div><h3>مكافآتي</h3><p>تابع نقاطك وتقدمك في التطبيق.</p><button class="secondary" onclick="showRewards()">عرض النقاط</button></div>
+</div>
+<div id="game" class="panel hidden"></div>
+<div class="panel"><b>📅 تحدي اليوم</b><p style="color:#65758a;margin-bottom:0">العب أي لعبة واجمع 20 نقطة اليوم. استمر وحسّن نتيجتك!</p></div>
+</main><footer>العب واكسب — نموذج أولي تجريبي، النقاط افتراضية وليست أموالاً.</footer>
+<script>
+let score=Number(localStorage.getItem('aw_points')||0), quizIndex=0, mathCount=0, pairs=0, opened=[], matched=[];
+const $=id=>document.getElementById(id);function update(){ $('points').textContent=score;localStorage.setItem('aw_points',score)}
+function panel(title,body){$('game').classList.remove('hidden');$('game').innerHTML='<h2>'+title+'</h2>'+body}
+function add(n){score+=n;update()}
+const qs=[['ما عاصمة مصر؟',['القاهرة','الإسكندرية','أسوان','طنطا'],0],['كم عدد أيام الأسبوع؟',['5','6','7','8'],2],['ما الكوكب المعروف بالكوكب الأحمر؟',['الزهرة','المريخ','زحل','عطارد'],1],['كم ضلعاً للمثلث؟',['2','3','4','5'],1],['ما أكبر محيط في العالم؟',['الأطلسي','الهندي','الهادئ','المتجمد'],2]];
+function startQuiz(){quizIndex=0;quizStep()}
+function quizStep(){if(quizIndex>=qs.length){panel('أحسنت! 🎉','<p>أنهيت الأسئلة وجمعت '+(quizIndex*10)+' نقاط.</p><button onclick="home()">العودة للألعاب</button>');return}
+let q=qs[quizIndex];panel('🧠 سؤال '+(quizIndex+1)+' من '+qs.length,'<h3>'+q[0]+'</h3><div class="answers">'+q[1].map((a,i)=>'<button onclick="quizAnswer('+i+')">'+a+'</button>').join('')+'</div><div class="status" id="status"></div>')}
+function quizAnswer(i){let q=qs[quizIndex];if(i===q[2]){add(10);$('status').textContent='إجابة صحيحة! +10 نقاط ✅'}else $('status').textContent='مش مشكلة، حاول في السؤال التالي.';quizIndex++;setTimeout(quizStep,750)}
+function startMath(){mathCount=0;mathStep()}
+function mathStep(){let a=2+Math.floor(Math.random()*18),b=1+Math.floor(Math.random()*12),ans=a+b,opts=[ans,ans+2,ans-3,ans+5].sort(()=>Math.random()-.5);panel('🧮 تحدي الحساب','<p>حل المسألة التالية:</p><h1 style="text-align:center">'+a+' + '+b+' = ؟</h1><div class="answers">'+opts.map(v=>'<button onclick="mathAnswer('+v+','+ans+')">'+v+'</button>').join('')+'</div><p>إجابات صحيحة: '+mathCount+'</p><button class="secondary" onclick="home()">إنهاء التحدي</button>')}
+function mathAnswer(v,a){if(v===a){mathCount++;add(5);mathStep()}else{panel('حاول مرة أخرى','<p>الإجابة الصحيحة كانت '+a+'.</p><button onclick="mathStep()">السؤال التالي</button><button class="secondary" onclick="home()">العودة</button>')}}
+function startMemory(){let vals=['🍎','🚀','🐱','⚽','🌟','🎈'];let deck=[...vals,...vals].sort(()=>Math.random()-.5);opened=[];matched=[];panel('🃏 لعبة الذاكرة','<p>اضغط على بطاقتين متشابهتين للعثور على الزوج.</p><div class="answers" id="deck">'+deck.map((v,i)=>'<button id="m'+i+'" onclick="flip('+i+',\''+v+'\')">❔</button>').join('')+'</div><div class="status" id="memstatus"></div><button class="secondary" onclick="home()">العودة للألعاب</button>');window.deck=deck}
+function flip(i,v){if(opened.length===2||matched.includes(i)||opened.some(x=>x.i===i))return;$('m'+i).textContent=v;opened.push({i,v});if(opened.length===2){if(opened[0].v===opened[1].v){matched.push(opened[0].i,opened[1].i);add(10);$('memstatus').textContent='زوج صحيح! +10 نقاط';opened=[];if(matched.length===12)$('memstatus').textContent='مبروك! أكملت اللعبة 🎉'}else{let old=[...opened];setTimeout(()=>{old.forEach(x=>{let el=$('m'+x.i);if(el)el.textContent='❔'});opened=[]},700)}}}
+function showRewards(){panel('🎁 محفظة النقاط','<h1>⭐ '+score+' نقطة</h1><p>هذه نقاط تجريبية داخل النموذج الأولي. لا تمثل رصيداً نقدياً أو حقاً في السحب.</p><button onclick="home()">العودة للألعاب</button>')}
+function home(){$('game').classList.add('hidden');$('game').innerHTML=''}update();
+</script></body></html>
